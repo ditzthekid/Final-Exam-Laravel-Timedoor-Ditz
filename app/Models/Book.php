@@ -25,4 +25,12 @@ class Book extends Model
     public function totalVoters(){
         return $this->ratings()->count();
     }
+    public function getStatusColorAttribute()
+    {
+        return [
+            'available' => 'text-green-500',
+            'Rented' => 'text-red-500',
+            'Reserved' => 'text-yellow-500',
+        ][$this->availability_status] ?? 'text-gray-500';
+    }
 }

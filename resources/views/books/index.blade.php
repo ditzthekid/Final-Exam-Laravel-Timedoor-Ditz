@@ -45,12 +45,12 @@
             <div class="col-md-3">
                 <label for="sort" class="form-label">Urutkan Berdasarkan</label>
                 <select name="sort" id="sort" class="form-select">
-                    <option value="weighted" @selected(request('sort', 'weighted') == 'weighted')>Rating Bobot (Default)
+                    <option value="weighted" @selected(request('sort', 'weighted') == 'weighted')>Default
                     </option>
-                    <option value="rating" @selected(request('sort') == 'rating')>Rating Rata-rata</option>
+                    <option value="rating" @selected(request('sort') == 'rating')>Rata-rata</option>
                     <option value="votes" @selected(request('sort') == 'votes')>Total Votes</option>
                     <option value="popularity" @selected(request('sort') == 'popularity')>Popularitas Terbaru</option>
-                    <option value="alphabetical" @selected(request('sort') == 'alphabetical')>Judul (A-Z)</option>
+                    <option value="alphabetical" @selected(request('sort') == 'alphabetical')>Judul A-Z</option>
                 </select>
             </div>
 
@@ -100,8 +100,8 @@
             </div>
 
             <div class="col-md-2 d-grid">
-                <button class="btn btn-primary">Terapkan Filter</button>
-                <a href="{{ route('books.index') }}" class="btn btn-outline-secondary mt-1">Reset</a>
+                <button class="btn btn-dark">Terapkan Filter</button>
+                <a href="{{ route('books.index') }}" class="btn btn-outline-dark mt-1">Reset</a>
             </div>
         </form>
 
@@ -126,37 +126,30 @@
             </thead>
             <tbody>
                 @foreach($books as $book)
-                    <tr>
-                        <td>{{ $books->firstItem() + $loop->index }}</td>
-                        <td>{{ $book->judul }} @if($book->trending_status) <span>{{ $book->trending_status }}</span> @endif</td>
-                        <td>{{ $book->author->nama ?? '-' }}</td>
-                        <td>
-                            @forelse($book->categories as $cat)
-                                <span class="badge bg-info">{{ $cat->nama }}</span>
-                            @empty - @endforelse
-                        </td>
-                        <td>{{ $book->isbn }}</td>
-                        <td>{{ $book->tahun_publis ?? '-' }}</td> <!-- Gunakan field tahun_publis untuk konsistensi filter -->
-                        <td class="text-center">{{ $book->avg_rating ?? '-' }}/10</td>
-                        <td class="text-center">{{ $book->votes_count }}</td>
-                        <td class="text-center">{{ $book->recent_popularity_score ?? '-' }}</td>
-                        <td class="text-center">{{ ucfirst($book->availability_status) ?? '-' }}</td>
-                        <td class="text-center">{{ $book->store_location ?? '-' }}</td>
-                        <td class="text-center">
-                            @php
-                                $canRate = !App\Models\Rating::where('book_id', $book->id)
-                                    ->when(auth()->check(), fn($q) => $q->where('user_id', auth()->id()))
-                                    ->when(!auth()->check(), fn($q) => $q->where('guest_ip', request()->ip()))
-                                    ->where('created_at', '>', now()->subHours(24))
-                                    ->exists();
-                            @endphp
-                            @if($canRate)
-                                <a href="{{ route('ratings.create', $book->id) }}" class="btn btn-success btn-sm">Rate</a>
-                            @else
-                                <button class="btn btn-secondary btn-sm" disabled>Sudah dirating</button>
-                            @endif
-                        </td>
-                    </tr>
+                                        <tr>
+                    <td>{{ $books->firstItem() + $loop->index }}</td>
+                    <td>{{ $book->judul }} @if($book->trending_status) <span>{{ $book->trending_status }}</span> @endif</td>
+                    <td>{{ $book->author->nama ?? '-' }}</td>
+                    <td>
+                        @forelse($book->categories as $cat)
+                            <span class="badge bg-info">{{ $cat->nama }}</span>
+                                @empty - @endforelse
+                    </td>
+                    <td>{{ $book->isbn }}</td>
+                    <td>{{ $book->tahun_publis ?? '-' }}</td> 
+                    <td class="text-center">{{ $book->avg_rating ?? '-' }}</td>
+                    <td class="text-center">{{ $book->votes_count }}</td>
+                    <td class="text-center">{{ $book->recent_popularity_score ?? '-' }}</td>
+                    <td class="text-center {{ $book->statusColor }}">{{ ucfirst($book->availability_status ?? '-') }}</td>
+                    <td class="text-center">{{ $book->store_location ?? '-' }}</td>
+                    <td class="text-center">
+                        @if($book->canRate)
+                            <a href="{{ route('ratings.create', $book->id) }}" class="btn btn-success btn-sm">Rate</a>
+                        @else
+                            <button class="btn btn-secondary btn-sm" disabled>Sudah dirating</button>
+                        @endif
+                    </td>
+                </tr>
                 @endforeach
             </tbody>
         </table>

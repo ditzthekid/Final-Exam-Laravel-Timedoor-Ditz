@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Author;
 use App\Models\Category;
+use App\Models\Rating;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
+
 
 class BookController extends Controller
 {
@@ -28,6 +30,20 @@ class BookController extends Controller
         // 4. Pagination
         $books = $query->paginate(20);
 
+        foreach ($books as $book) {
+        $book->canRate = !Rating::where('book_id', $book->id)
+        ->when(auth()->check(), fn($q) => $q->where('user_id', auth()->id()))
+        ->when(!auth()->check(), fn($q) => $q->where('guest_ip', request()->ip()))
+        ->where('created_at', '>', now()->subHours(24))
+        ->exists();
+        $colors = [
+                'available' => 'text-green-500',
+                'unavailable' => 'text-red-500',
+                'pending' => 'text-yellow-500',
+            ];
+
+            $book->statusColor = $colors[$book->availability_status] ?? 'text-gray-500';
+        }
         // 5. Tambahkan trending flag
         $this->addTrendingFlag($books);
 

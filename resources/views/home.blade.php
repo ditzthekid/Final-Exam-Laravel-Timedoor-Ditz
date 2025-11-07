@@ -26,7 +26,7 @@
                         -
                      @endforelse
                   </td>
-                  <td>{{ number_format($book->avg_rating, 2) ?? '-' }}/10</td>
+                  <td>{{ number_format($book->avg_rating, 2) ?? '-' }}</td>
                   <td>
                      @php
                         // Cek apakah user sudah memberi rating dalam 24 jam
